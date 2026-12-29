@@ -1,3 +1,18 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.jefferson.standoffmapper'; compileSdk 35
- defaultConfig { applicationId 'com.jefferson.standoffmapper'; minSdk 26; targetSdk 28; versionCode 1; versionName '1.0.0' } }
+
+android {
+    namespace 'com.jefferson.standoffmapper'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.jefferson.standoffmapper'
+        minSdk 26
+        targetSdk 28
+        versionCode 2
+        versionName '2.0.0'
+    }
+}
+
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}
