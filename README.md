@@ -1,28 +1,43 @@
-# Standoff2-Mapper
+# Standoff2 Mapper — Input Engine 2.0
 
-Aplicativo Android para perfis de sensibilidade e mapeamento de entrada com foco em acessibilidade e personalização do HUD. Entrada prevista: touch, teclado/mouse e controles Bluetooth (o suporte efetivo depende do Android e do jogo).
+Android input mapper experiment focused on keyboard/mouse-to-touch controls.
 
-## Tecla 2 → gesto de arrastar
+## Architecture update
 
-O serviço de acessibilidade pode converter a tecla física 2 em um gesto de arrastar configurável. Isso ajuda em HUDs nos quais a troca para a pistola exige arrastar.
+The original prototype used AccessibilityService `dispatchGesture` and global key filtering. That route is inconsistent across games and Android vendor builds. Version 2.0 adds a Shizuku UserService backend:
+- Shizuku authorization (no root; wireless debugging/ADB starts Shizuku).
+- Shell-identity input reader using `getevent -lt`.
+- Physical `KEY_2` / `KEY_KP2` detection with repeat/debounce handling.
+- Touch swipe injection through Android's `input swipe` command.
+- Adjustable start/end screen percentages and gesture duration.
+- Test gesture, start/stop controls and status reporting.
 
-1. Instale o APK de debug publicado pelo GitHub Actions.
-2. Abra Standoff Mapper e ajuste início/fim X/Y em porcentagem da tela, apontando para a região correta do seu HUD.
-3. Salve e ative o serviço em Configurações Android → Acessibilidade → Apps instalados/baixados → Standoff Mapper.
-4. Teste no modo treino e ajuste as coordenadas.
+## Setup
 
-Os valores iniciais são exemplos, não um layout universal. O serviço captura a tecla 2 enquanto estiver habilitado. Para desativar, desligue o serviço nas configurações de Acessibilidade.
+1. Install and open Shizuku.
+2. Enable Developer options and Wireless debugging.
+3. In Shizuku, pair using the pairing notification/code, then tap Start.
+4. Open Standoff Mapper and tap **Conectar e autorizar**.
+5. Set the swipe start/end positions over the game's weapon-switch HUD.
+6. Tap **Testar gesto agora** to validate the coordinates.
+7. Tap **Iniciar mapeamento**, open the game and press physical 2.
+8. Stop mapping before leaving the game.
 
-## Sensibilidade
+## Current scope (2.0 foundation)
 
-O campo de sensibilidade guarda seu valor de referência. O Android não pode alterar automaticamente a sensibilidade interna do Standoff 2 por este app. Ajuste-a dentro do próprio jogo e refine no treino.
+Implemented in this build: Shizuku connection and permission request, shell UserService, getevent-based key-2 reader, swipe injection, configurable coordinates, test and status UI.
+
+Not yet implemented: full visual HUD editor with draggable markers, arbitrary key/button binding editor, mouse cursor/relative-look mapping, multi-touch joystick/camera engine, per-game profile manager, macro/sequence editor, controller axis calibration, on-device compatibility matrix and automatic game detection. These are planned as separate tested modules rather than fake UI toggles.
+
+## Important compatibility and safety notes
+
+- Shizuku must be running; after a reboot it generally needs to be started again.
+- Android firmware may restrict shell access to input devices. The app status will report if the reader exits or fails.
+- The current input reader recognizes Linux key names `KEY_2` and `KEY_KP2`. Some keyboards expose different key codes/layouts; device-specific support needs real-device diagnostics.
+- Screen coordinates are calculated from the current display size. Recalibrate after rotating or changing display resolution.
+- Games may restrict remapped/injected input. This project does not bypass anti-cheat and cannot promise that use is permitted or ban-proof. Check the game's rules and test offline/training first.
+- CI build success verifies compilation only. It does not replace testing on a physical Samsung/Android device with Shizuku and a connected keyboard/mouse.
 
 ## Build
 
-O workflow Android build compila app-debug.apk em cada push para main e publica o APK como artefato do GitHub Actions.
-
-## Limitações
-
-- A entrega de teclas globais varia entre fabricantes, versões do Android, teclados e jogos. Alguns jogos podem consumir a tecla antes do serviço de acessibilidade.
-- O gesto é uma simulação de toque por Acessibilidade Android, não um bypass de anti-cheat. Não há garantia de aceitação pelo jogo nem compatibilidade com todas as versões.
-- Não é possível prometer ausência total de bugs sem compilar e testar em dispositivos reais. Faça primeiro o teste no modo treino.
+GitHub Actions runs `gradle assembleDebug` on pushes to `main` and publishes the debug APK as an artifact.
