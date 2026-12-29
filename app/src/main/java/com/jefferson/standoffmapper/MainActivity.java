@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         if (binding || mapper != null) return;
         try {
             Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(new ComponentName(this, MapperUserService.class))
-                .tag("standoff-mapper-engine").version(2).daemon(false);
+                .tag("standoff-mapper-engine").version(2).processNameSuffix("mapper").daemon(false);
             binding=true;
             Shizuku.bindUserService(args, connection);
             setStatus("Solicitando conexão com o serviço privilegiado...");
